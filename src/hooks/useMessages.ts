@@ -49,6 +49,22 @@ const merge = (current: UiMessage[], fromServer: Message[]): UiMessage[] => {
   return [...fromServer.map(toUiMessage), ...localOnly].sort(byDate)
 }
 
+const isSameMessage = (a: UiMessage, b: UiMessage) =>
+  a.clientId === b.clientId &&
+  a.id === b.id &&
+  a.status === b.status &&
+  a.body === b.body &&
+  a.timestamp === b.timestamp
+
+/**
+ * Keeps the previous array when nothing changed: React then skips the re-render.
+ * Without this, every poll (every 10s) would re-render the whole conversation.
+ */
+const keepIfUnchanged = (current: UiMessage[], next: UiMessage[]) =>
+  current.length === next.length && current.every((message, i) => isSameMessage(message, next[i]))
+    ? current
+    : next
+
 let clientIdCounter = 0
 
 export function useMessages({ conversationId, authorId, onMessageSent }: UseMessagesOptions) {
@@ -56,6 +72,9 @@ export function useMessages({ conversationId, authorId, onMessageSent }: UseMess
   const [messages, setMessages] = useState<UiMessage[]>([])
   const [error, setError] = useState<ApiError | null>(null)
   const [failedPolls, setFailedPolls] = useState(0)
+  // Read the latest messages without making callbacks depend on them.
+  const messagesRef = useRef(messages)
+  messagesRef.current = messages
   const statusRef = useRef(status)
   statusRef.current = status
 
@@ -78,7 +97,7 @@ export function useMessages({ conversationId, authorId, onMessageSent }: UseMess
 
       try {
         const data = await getMessages(conversationId, controller.signal)
-        setMessages((current) => merge(current, data))
+        setMessages((current) => keepIfUnchanged(current, merge(current, data)))
         setStatus('success')
         setError(null)
         setFailedPolls(0)
@@ -168,10 +187,14 @@ export function useMessages({ conversationId, authorId, onMessageSent }: UseMess
     [conversationId, authorId, deliver],
   )
 
-  /** Explicit retry of a failed message (never automatic: avoids duplicates). */
+  /**
+   * Explicit retry of a failed message (never automatic: avoids duplicates).
+   * Stable identity (no dependency on `messages`): otherwise every new message
+   * would create a new function and re-render every memoized MessageBubble.
+   */
   const retry = useCallback(
     (clientId: string) => {
-      const failed = messages.find(
+      const failed = messagesRef.current.find(
         (message) => message.clientId === clientId && message.status === 'failed',
       )
       if (!failed) return Promise.resolve()
@@ -181,7 +204,7 @@ export function useMessages({ conversationId, authorId, onMessageSent }: UseMess
       )
       return deliver(pending)
     },
-    [messages, deliver],
+    [deliver],
   )
 
   /** Removes a failed message the user doesn't want to send anymore. */

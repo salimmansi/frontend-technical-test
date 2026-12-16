@@ -21,6 +21,9 @@ export function InboxLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className={`${styles.layout} ${hasSelection ? styles.hasSelection : ''}`}>
+      <a href="#main-content" className="skip-link">
+        Aller au contenu principal
+      </a>
       <nav className={styles.sidebar} aria-label="Conversations">
         <AppHeader />
         <ConversationList
@@ -28,7 +31,10 @@ export function InboxLayout({ children }: { children: ReactNode }) {
           activeConversationId={activeConversationId}
         />
       </nav>
-      <main className={styles.main}>{children}</main>
+      {/* tabIndex -1: lets the skip link move focus here */}
+      <main id="main-content" tabIndex={-1} className={styles.main}>
+        {children}
+      </main>
     </div>
   )
 }

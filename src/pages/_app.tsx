@@ -29,6 +29,12 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
             content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
           />
           <meta name="theme-color" content="#ffffff" />
+        {/* Default for every page; a page can override it (same `key`). */}
+        <meta
+          key="description"
+          name="description"
+          content="Consultez et envoyez vos messages leboncoin."
+        />
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         </Head>
         <OfflineBanner />

@@ -36,7 +36,7 @@
 }
 
 .newButton:hover {
-  background: var(--color-brand);
+  background: var(--color-brand-hover);
 }
 
 /* Icon only on small screens */

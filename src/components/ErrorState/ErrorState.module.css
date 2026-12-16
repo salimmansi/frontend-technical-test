@@ -42,5 +42,5 @@
 }
 
 .retry:hover {
-  background: var(--color-brand);
+  background: var(--color-brand-hover);
 }

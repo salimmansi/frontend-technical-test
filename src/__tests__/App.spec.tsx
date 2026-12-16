@@ -22,4 +22,18 @@ describe('Home page', () => {
     expect(screen.getByRole('heading', { name: 'Sélectionnez une conversation' })).toBeInTheDocument()
     expect(await screen.findAllByRole('link', { name: /Elodie|Jeremie|Patrick/ })).toHaveLength(3)
   })
+
+  it('offers a skip link to the main content for keyboard users', async () => {
+    jest.mocked(getConversations).mockResolvedValue(conversations)
+    render(
+      <ConversationsProvider userId={1}>
+        {Home.getLayout!(<Home />)}
+      </ConversationsProvider>,
+    )
+
+    const skipLink = screen.getByRole('link', { name: 'Aller au contenu principal' })
+    expect(skipLink).toHaveAttribute('href', '#main-content')
+    expect(document.getElementById('main-content')).toHaveAttribute('tabindex', '-1')
+    await screen.findAllByRole('link', { name: /Jeremie/ })
+  })
 })

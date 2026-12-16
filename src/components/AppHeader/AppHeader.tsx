@@ -1,13 +1,24 @@
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import Logo from '../../assets/lbc-logo.webp'
 import { getLoggedUserId } from '../../utils/getLoggedUserId'
-import { NewConversationDialog } from '../NewConversationDialog/NewConversationDialog'
 import styles from './AppHeader.module.css'
+
+/*
+ * Code splitting: the dialog (and its dependencies) is a separate JS chunk,
+ * downloaded only when needed instead of slowing down the first page load.
+ */
+const loadDialog = () => import('../NewConversationDialog/NewConversationDialog')
+const NewConversationDialog = dynamic(() => loadDialog().then((mod) => mod.NewConversationDialog), {
+  ssr: false,
+})
 
 export function AppHeader() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  // Mount the dialog only after the first opening (that's what triggers the download).
+  const [hasOpenedDialog, setHasOpenedDialog] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   const closeDialog = () => {
@@ -27,7 +38,13 @@ export function AppHeader() {
         ref={triggerRef}
         type="button"
         className={styles.newButton}
-        onClick={() => setIsDialogOpen(true)}
+        onClick={() => {
+          setHasOpenedDialog(true)
+          setIsDialogOpen(true)
+        }}
+        // Start downloading as soon as the user shows intent: the click feels instant.
+        onPointerEnter={loadDialog}
+        onFocus={loadDialog}
         aria-haspopup="dialog"
         aria-label="Nouvelle conversation"
       >
@@ -39,11 +56,13 @@ export function AppHeader() {
         </span>
       </button>
 
-      <NewConversationDialog
-        open={isDialogOpen}
-        onClose={closeDialog}
-        loggedUserId={getLoggedUserId()}
-      />
+      {hasOpenedDialog && (
+        <NewConversationDialog
+          open={isDialogOpen}
+          onClose={closeDialog}
+          loggedUserId={getLoggedUserId()}
+        />
+      )}
     </header>
   )
 }

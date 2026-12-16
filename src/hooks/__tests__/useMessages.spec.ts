@@ -165,4 +165,30 @@ describe('useMessages', () => {
     await waitFor(() => expect(result.current.status).toBe('success'))
     expect(result.current.messages).toHaveLength(3)
   })
+
+  it('keeps the same array when a poll brings nothing new (no re-render)', async () => {
+    jest.useFakeTimers()
+    const { result } = renderHook(() => useMessages({ conversationId: 1, authorId: 1 }))
+    await waitFor(() => expect(result.current.status).toBe('success'))
+    const before = result.current.messages
+
+    await act(() => jest.advanceTimersByTimeAsync(POLL_INTERVAL_MS))
+
+    expect(getMessagesMock).toHaveBeenCalledTimes(2)
+    expect(result.current.messages).toBe(before)
+  })
+
+  it('keeps stable callbacks when messages change (memoized bubbles stay untouched)', async () => {
+    postMessageMock.mockImplementation(async (payload) => ({ ...payload, id: 77 }))
+    const { result } = renderHook(() => useMessages({ conversationId: 1, authorId: 1 }))
+    await waitFor(() => expect(result.current.status).toBe('success'))
+    const { retry, discard, send } = result.current
+
+    await act(() => result.current.send('Nouveau message'))
+
+    expect(result.current.messages).toHaveLength(4)
+    expect(result.current.retry).toBe(retry)
+    expect(result.current.discard).toBe(discard)
+    expect(result.current.send).toBe(send)
+  })
 })

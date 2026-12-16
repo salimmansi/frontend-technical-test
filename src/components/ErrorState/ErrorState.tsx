@@ -11,7 +11,7 @@ interface ErrorStateProps {
 
 /** Friendly, actionable error used wherever a load can fail. */
 export function ErrorState({ error, onRetry, secondsLeft = null }: ErrorStateProps) {
-  const { title, description } = describeError(error)
+  const { title, description, englishNote } = describeError(error)
 
   return (
     <div className={styles.errorState}>
@@ -25,7 +25,10 @@ export function ErrorState({ error, onRetry, secondsLeft = null }: ErrorStatePro
           outside so it isn't re-announced every second. */}
       <div role="alert">
         <p className={styles.title}>{title}</p>
-        <p className={styles.description}>{description}</p>
+        <p className={styles.description}>
+          {englishNote && <span lang="en">{englishNote} </span>}
+          {description}
+        </p>
       </div>
       {secondsLeft !== null && (
         <p className={styles.countdown}>Nouvelle tentative dans {secondsLeft} s…</p>

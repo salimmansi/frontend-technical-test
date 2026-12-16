@@ -90,6 +90,24 @@
   color: var(--color-text-muted);
 }
 
+.showEarlier {
+  display: block;
+  margin: 0 auto var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.showEarlier:hover {
+  background: var(--color-bg);
+}
+
 .daySeparator {
   margin: var(--space-4) 0 var(--space-3);
   text-align: center;
@@ -256,7 +274,7 @@
 
 .sendButton:disabled {
   background: var(--color-bubble-theirs);
-  color: #8a939b;
+  color: var(--color-text-muted); /* 4.86:1 */
   cursor: not-allowed;
 }
 

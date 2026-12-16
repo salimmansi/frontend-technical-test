@@ -15,6 +15,7 @@
 }
 
 .main {
+  outline: none; /* focus target of the skip link, not an interactive element */
   display: none;
   flex: 1;
   flex-direction: column;

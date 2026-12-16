@@ -11,7 +11,11 @@ const Home: NextPageWithLayout = () => (
   <>
     <Head>
       <title>Messages - leboncoin</title>
-      <meta name="description" content="Consultez et envoyez vos messages leboncoin." />
+      <meta
+        key="description"
+        name="description"
+        content="Vos conversations leboncoin : échangez avec les acheteurs et les vendeurs."
+      />
     </Head>
     <EmptyState title="Sélectionnez une conversation">
       <p>Choisissez une conversation dans la liste pour afficher vos messages.</p>

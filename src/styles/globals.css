@@ -5,14 +5,15 @@
 :root {
   /* Brand */
   --color-brand: #ec5a13;
-  --color-brand-strong: #c14400; /* AA contrast for text on white */
+  --color-brand-strong: #c14400; /* white text: 5.13:1 (AA) */
+  --color-brand-hover: #a33a00; /* white text: 6.64:1 (AA) */
 
   /* Neutrals */
   --color-bg: #f4f6f7;
   --color-surface: #ffffff;
   --color-border: #e3e6e8;
   --color-text: #1a1a1a;
-  --color-text-muted: #5c6670; /* >= 4.5:1 on white */
+  --color-text-muted: #5c6670; /* 5.85:1 on white, 5.40:1 on --color-bg */
 
   /* Message bubbles (from the sketches) */
   --color-bubble-mine: #1f6fd1;
@@ -77,6 +78,29 @@ a {
 
 * {
   box-sizing: border-box;
+}
+
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1; /* Firefox lowers placeholder opacity by default */
+}
+
+/* "Skip to content" link: invisible until focused with the keyboard */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 20;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: #fff;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 /* Visible focus for keyboard users only */

@@ -3,6 +3,8 @@ import type { ApiError } from '../api/client'
 export interface ErrorDescription {
   title: string
   description: string
+  /** Optional English wink, rendered with lang="en" (correct screen reader pronunciation). */
+  englishNote?: string
 }
 
 /**
@@ -39,7 +41,8 @@ export const describeError = (error: ApiError | null): ErrorDescription => {
     default:
       return {
         title: 'Nos serveurs font une petite pause',
-        description: "It's not you, it's me 🙂 Nous faisons le nécessaire pour rétablir le service.",
+        englishNote: "It's not you, it's me 🙂",
+        description: 'Nous faisons le nécessaire pour rétablir le service.',
       }
   }
 }

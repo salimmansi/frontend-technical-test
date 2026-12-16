@@ -15,6 +15,6 @@ describe('describeError', () => {
   })
 
   it('reassures the user when the server is down', () => {
-    expect(describeError(new ApiError('http', '', 503)).description).toContain("It's not you, it's me")
+    expect(describeError(new ApiError('http', '', 503)).englishNote).toBe("It's not you, it's me 🙂")
   })
 })
