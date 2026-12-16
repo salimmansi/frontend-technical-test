@@ -43,7 +43,16 @@ export function ThemeToggle() {
         title={`Thème ${LABELS[preference]}`}
         data-preference={preference}
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <svg
+          key={preference}
+          // Animate only after a press, not when hydration swaps in the saved setting.
+          className={announcement ? styles.icon : undefined}
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          aria-hidden="true"
+          focusable="false"
+        >
           <path fill="currentColor" d={ICONS[preference]} />
         </svg>
       </button>

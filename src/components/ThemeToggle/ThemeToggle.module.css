@@ -11,8 +11,25 @@
   background: none;
   color: var(--color-text);
   cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-base) var(--ease-out);
 }
 
 .toggle:hover {
   background: var(--color-bg);
+}
+
+.toggle:active:not(:disabled) {
+  transform: scale(var(--press-scale)); /* press feedback */
+}
+
+/* The new icon turns in when the setting changes (re-mounted through its key) */
+.icon {
+  animation: icon-in var(--duration-slow) var(--ease-spring);
+}
+
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
 }

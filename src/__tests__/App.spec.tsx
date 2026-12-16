@@ -34,6 +34,9 @@ describe('Home page', () => {
     const skipLink = screen.getByRole('link', { name: 'Aller au contenu principal' })
     expect(skipLink).toHaveAttribute('href', '#main-content')
     expect(document.getElementById('main-content')).toHaveAttribute('tabindex', '-1')
+    // One <main> wraps the whole inbox: it stays visible on mobile, where "/" hides the conversation pane.
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('navigation', { name: 'Conversations' }))
+    expect(screen.getByRole('main')).toContainElement(document.getElementById('main-content'))
     await screen.findAllByRole('link', { name: /Jeremie/ })
   })
 })

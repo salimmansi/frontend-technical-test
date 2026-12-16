@@ -175,6 +175,35 @@
   opacity: 0.6;
 }
 
+/*
+ * New message: rises from where it comes from (bottom right for mine, bottom left
+ * for theirs). Only messages that arrive after the conversation opened get .enter,
+ * so opening a conversation doesn't replay the whole history.
+ */
+.enter {
+  animation: message-enter var(--duration-slow) var(--ease-out) both;
+}
+
+.mine.enter {
+  transform-origin: bottom right;
+}
+
+.theirs.enter {
+  transform-origin: bottom left;
+}
+
+@keyframes message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+/* Sending → sent: the bubble eases to full opacity instead of popping */
+.bubble {
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
 .meta {
   margin: 2px var(--space-2) 0;
   font-size: var(--font-size-xs);
@@ -274,6 +303,11 @@
   background: var(--color-bubble-mine);
   color: var(--color-bubble-mine-text);
   cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-base) var(--ease-out);
+}
+
+.sendButton:active:not(:disabled) {
+  transform: scale(0.9); /* small round button: a stronger press reads better */
 }
 
 .sendButton:disabled {

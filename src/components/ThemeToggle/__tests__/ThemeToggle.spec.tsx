@@ -31,6 +31,14 @@ describe('ThemeToggle', () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
   })
 
+  it('animates the icon only after a press, not on page load', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<ThemeToggle />)
+    expect(container.querySelector('svg')).not.toHaveClass('icon')
+    await user.click(screen.getByRole('button'))
+    expect(container.querySelector('svg')).toHaveClass('icon')
+  })
+
   it('starts from the saved preference', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'dark')
     render(<ThemeToggle />)

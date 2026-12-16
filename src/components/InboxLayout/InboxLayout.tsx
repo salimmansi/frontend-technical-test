@@ -13,6 +13,9 @@ import styles from './InboxLayout.module.css'
  *    ("/" shows the list, "/conversations/:id" shows the conversation)
  * Pages opt in with `getLayout`, so this component (and the list inside)
  * is NOT re-mounted when navigating from one conversation to another.
+ *
+ * The whole inbox is the <main> landmark: on mobile, "/" hides the conversation
+ * pane, and a page must always expose exactly one visible <main>.
  */
 export function InboxLayout({ children }: { children: ReactNode }) {
   const { query } = useRouter()
@@ -20,7 +23,7 @@ export function InboxLayout({ children }: { children: ReactNode }) {
   const hasSelection = activeConversationId !== null
 
   return (
-    <div className={`${styles.layout} ${hasSelection ? styles.hasSelection : ''}`}>
+    <main className={`${styles.layout} ${hasSelection ? styles.hasSelection : ''}`}>
       <a href="#main-content" className="skip-link">
         Aller au contenu principal
       </a>
@@ -31,11 +34,11 @@ export function InboxLayout({ children }: { children: ReactNode }) {
           activeConversationId={activeConversationId}
         />
       </nav>
-      {/* tabIndex -1: lets the skip link move focus here */}
-      <main id="main-content" tabIndex={-1} className={styles.main}>
+      {/* Skip link target. tabIndex -1: lets the skip link move focus here */}
+      <div id="main-content" tabIndex={-1} className={styles.main}>
         {children}
-      </main>
-    </div>
+      </div>
+    </main>
   )
 }
 

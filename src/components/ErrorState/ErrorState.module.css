@@ -39,8 +39,13 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-base) var(--ease-out);
 }
 
 .retry:hover {
   background: var(--color-brand-hover);
+}
+
+.retry:active:not(:disabled) {
+  transform: scale(var(--press-scale)); /* press feedback */
 }

@@ -7,10 +7,52 @@
   box-shadow: var(--shadow-overlay);
   background: var(--color-surface);
   color: var(--color-text);
+
+  /*
+   * Enter and exit, CSS only:
+   * - closed state = transparent and slightly lower/smaller;
+   * - @starting-style gives the open state a "from" value, so opening animates;
+   * - "allow-discrete" on display/overlay keeps the dialog in the top layer
+   *   until the exit transition ends, so closing animates too.
+   * Browsers without @starting-style simply show the dialog without motion.
+   */
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
 }
 
 .dialog::backdrop {
+  background: transparent;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.dialog[open]::backdrop {
   background: var(--color-backdrop);
+}
+
+@starting-style {
+  .dialog[open]::backdrop {
+    background: transparent;
+  }
 }
 
 .panel {
@@ -43,6 +85,7 @@
   background: none;
   color: var(--color-text);
   cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-base) var(--ease-out);
 }
 
 .close:hover {
@@ -95,6 +138,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .user:hover:not(:disabled) {
@@ -130,4 +174,8 @@
   background: var(--color-danger-bg);
   color: var(--color-danger);
   font-size: var(--font-size-sm);
+}
+
+.close:active:not(:disabled) {
+  transform: scale(var(--press-scale)); /* press feedback */
 }

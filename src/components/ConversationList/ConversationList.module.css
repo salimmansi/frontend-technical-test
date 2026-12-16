@@ -24,11 +24,22 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
 }
 
 a.item:hover {
   border-color: var(--color-brand);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px); /* lifts toward the pointer */
+}
+
+a.item:active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: var(--duration-fast);
 }
 
 .active {

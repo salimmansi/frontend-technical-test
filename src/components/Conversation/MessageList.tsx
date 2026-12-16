@@ -36,6 +36,11 @@ export function MessageList({
   const [visibleCount, setVisibleCount] = useState(MESSAGES_PAGE_SIZE)
   // Distance from the bottom to restore after revealing older messages.
   const restoreFromBottomRef = useRef<number | null>(null)
+  // Messages present when the conversation opened: they don't play the enter animation.
+  const initialIdsRef = useRef<Set<string> | null>(null)
+  if (initialIdsRef.current === null) {
+    initialIdsRef.current = new Set(messages.map((message) => message.clientId))
+  }
 
   const hiddenCount = Math.max(0, messages.length - visibleCount)
   const visibleMessages = useMemo(
@@ -126,6 +131,7 @@ export function MessageList({
                   key={message.clientId}
                   message={message}
                   isMine={isMine}
+                  isNew={!initialIdsRef.current?.has(message.clientId)}
                   authorName={showAuthor ? correspondentName : undefined}
                   onRetry={onRetry}
                   onDiscard={onDiscard}

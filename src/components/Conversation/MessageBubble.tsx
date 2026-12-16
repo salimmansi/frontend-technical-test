@@ -6,6 +6,8 @@ import styles from './Conversation.module.css'
 interface MessageBubbleProps {
   message: UiMessage
   isMine: boolean
+  /** Arrived after the conversation was opened: plays the enter animation. */
+  isNew?: boolean
   /** Shown above the bubble for the other person's messages (as in the sketches). */
   authorName?: string
   onRetry: (clientId: string) => void
@@ -16,6 +18,7 @@ interface MessageBubbleProps {
 export const MessageBubble = memo(function MessageBubble({
   message,
   isMine,
+  isNew = false,
   authorName,
   onRetry,
   onDiscard,
@@ -24,7 +27,7 @@ export const MessageBubble = memo(function MessageBubble({
     <li
       className={`${styles.messageRow} ${isMine ? styles.mine : styles.theirs} ${
         message.status === 'sending' ? styles.sending : ''
-      }`}
+      } ${isNew ? styles.enter : ''}`}
     >
       {authorName && <span className={styles.author}>{authorName}</span>}
       <p className={styles.bubble}>

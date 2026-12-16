@@ -58,6 +58,26 @@ export function applyResolvedTheme(preference: ThemePreference): ResolvedTheme {
   return theme
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+/**
+ * Swaps the colors with a cross-fade when the browser supports View Transitions
+ * (it snapshots the page, applies the change, then fades old → new: no CSS
+ * transition on every element needed). Otherwise, or with reduced motion: instant.
+ */
+function withViewTransition(update: () => void): void {
+  if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+    update()
+    return
+  }
+  document.startViewTransition(update)
+}
+
 /** Saves the user's choice, applies it, and tells subscribers (the toggle). */
 export function setPreference(preference: ThemePreference): void {
   try {
@@ -66,6 +86,6 @@ export function setPreference(preference: ThemePreference): void {
   } catch {
     // Not persisted, but still applied for this page view.
   }
-  applyResolvedTheme(preference)
+  withViewTransition(() => applyResolvedTheme(preference))
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT))
 }

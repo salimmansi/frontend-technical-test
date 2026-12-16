@@ -84,6 +84,32 @@ describe('theme', () => {
     window.removeEventListener(THEME_CHANGE_EVENT, listener)
   })
 
+  describe('cross-fade (View Transitions)', () => {
+    afterEach(() => {
+      // @ts-expect-error jsdom has no View Transitions
+      delete document.startViewTransition
+    })
+
+    it('wraps the change in a view transition when supported', () => {
+      mockSystemTheme(false)
+      const startViewTransition = jest.fn((update: () => void) => update())
+      // @ts-expect-error minimal stand-in
+      document.startViewTransition = startViewTransition
+      setPreference('dark')
+      expect(startViewTransition).toHaveBeenCalledTimes(1)
+      expect(document.documentElement.dataset.theme).toBe('dark')
+    })
+
+    it('switches instantly when the user prefers reduced motion', () => {
+      window.matchMedia = jest.fn().mockReturnValue({ matches: true })
+      const startViewTransition = jest.fn()
+      document.startViewTransition = startViewTransition
+      setPreference('light')
+      expect(startViewTransition).not.toHaveBeenCalled()
+      expect(document.documentElement.dataset.theme).toBe('light')
+    })
+  })
+
   it('still applies the theme when storage is blocked', () => {
     mockSystemTheme(false)
     const spy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

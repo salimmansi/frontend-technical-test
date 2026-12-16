@@ -46,6 +46,18 @@ describe('MessageList', () => {
     expect(screen.queryByRole('button', { name: /messages précédents/ })).not.toBeInTheDocument()
   })
 
+  it('animates only messages that arrive after the conversation opened', () => {
+    const initial = makeMessages(3)
+    const props = { loggedUserId: 1, correspondentName: 'Jeremie', onRetry: jest.fn(), onDiscard: jest.fn() }
+    const { rerender } = render(<MessageList messages={initial} {...props} />)
+    const items = () => within(screen.getByRole('log')).getAllByRole('listitem')
+    items().forEach((item) => expect(item).not.toHaveClass('enter'))
+
+    rerender(<MessageList messages={makeMessages(4)} {...props} />)
+    expect(items()[3]).toHaveClass('enter')
+    expect(items()[0]).not.toHaveClass('enter')
+  })
+
   it('shows no button for a short conversation', () => {
     renderList(makeMessages(3))
     expect(screen.queryByRole('button', { name: /messages précédents/ })).not.toBeInTheDocument()
