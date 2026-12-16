@@ -12,7 +12,6 @@ A responsive messaging interface: list your conversations, read them, send messa
 |---|---|---|
 | ![Dialog](docs/screenshots/new-conversation-dialog.png) | ![Server down](docs/screenshots/server-down.png) | ![Failed message](docs/screenshots/failed-message.png) |
 
-**Time spent:** _⚠️ to fill in before sending_
 
 ---
 
