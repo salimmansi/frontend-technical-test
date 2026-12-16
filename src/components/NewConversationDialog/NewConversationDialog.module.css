@@ -29,6 +29,7 @@
 .title {
   margin: 0;
   font-size: var(--font-size-lg);
+  letter-spacing: var(--letter-spacing-title);
 }
 
 .close {
@@ -62,7 +63,7 @@
   color: var(--color-text);
   border-radius: var(--radius-pill);
   font: inherit;
-  font-size: 1rem; /* no iOS zoom */
+  font-size: var(--font-size-base); /* no iOS zoom */
 }
 
 .search:focus-visible {
@@ -111,7 +112,7 @@
 }
 
 .tag {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 

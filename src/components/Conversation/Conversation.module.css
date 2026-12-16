@@ -45,6 +45,7 @@
   margin: 0;
   font-size: var(--font-size-md);
   font-weight: 700;
+  letter-spacing: var(--letter-spacing-title);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -152,7 +153,8 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   font-size: var(--font-size-md);
-  line-height: 1.4;
+  line-height: var(--line-height-text);
+  word-spacing: var(--word-spacing-text);
   white-space: pre-wrap; /* keep the user's line breaks */
   overflow-wrap: anywhere; /* long URLs must not break the layout */
 }
@@ -175,7 +177,8 @@
 
 .meta {
   margin: 2px var(--space-2) 0;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums; /* times line up: 07:04 / 10:41 */
   color: var(--color-text-muted);
 }
 
@@ -251,8 +254,8 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: 1rem; /* >= 16px: prevents iOS zoom on focus */
-  line-height: 1.25;
+  font-size: var(--font-size-base); /* >= 16px: prevents iOS zoom on focus */
+  line-height: var(--line-height-tight);
 }
 
 .textarea:focus-visible {
@@ -282,7 +285,8 @@
 .counter {
   margin: var(--space-1) var(--space-4) 0;
   text-align: right;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums; /* the counter doesn't wobble while typing */
   color: var(--color-text-muted);
 }
 

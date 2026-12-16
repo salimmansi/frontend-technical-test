@@ -61,10 +61,17 @@
   --shadow-banner: 0 4px 12px rgba(0, 0, 0, 0.2);
   --color-backdrop: rgba(0, 0, 0, 0.45);
 
-  /* Typography */
-  --font-size-sm: 0.8125rem;
-  --font-size-md: 0.9375rem;
-  --font-size-lg: 1.125rem;
+  /* Typography. The font family itself is set by next/font in _app (src/styles/fonts.ts). */
+  --font-size-xs: 0.75rem; /* 12px: times, counters */
+  --font-size-sm: 0.8125rem; /* 13px: dates, secondary text */
+  --font-size-md: 0.9375rem; /* 15px: names, messages */
+  --font-size-base: 1rem; /* 16px: inputs (iOS doesn't zoom at >= 16px) */
+  --font-size-lg: 1.125rem; /* 18px: titles */
+  --font-size-xl: 1.375rem; /* 22px: large avatar initial */
+  --line-height-tight: 1.25;
+  --line-height-text: 1.45;
+  --letter-spacing-title: -0.015em; /* geometric fonts look loose when bold and large */
+  --word-spacing-text: 0.05em; /* Plus Jakarta Sans sets words a bit tight in running text */
 
   /* Layout */
   --breakpoint-desktop: 768px; /* documentation only: media queries can't read vars */
@@ -116,7 +123,7 @@ html[data-theme='dark'] {
 
 @media (min-width: 1280px) {
   :root {
-    --sidebar-width: 400px;
+    --sidebar-width: 420px; /* room for the "Nouvelle" label next to the theme toggle */
   }
 }
 
@@ -124,8 +131,10 @@ html,
 body {
   padding: 0;
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
-    Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; /* the app root (_app) sets the brand font */
+  line-height: var(--line-height-text);
+  -webkit-font-smoothing: antialiased; /* thinner, crisper text on macOS */
+  -moz-osx-font-smoothing: grayscale;
   color: var(--color-text);
   background: var(--color-bg);
 }
