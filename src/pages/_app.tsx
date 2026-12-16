@@ -1,4 +1,5 @@
 import type { AppProps } from 'next/app'
+import Head from 'next/head'
 import { ConversationsProvider } from '../context/ConversationsContext'
 import type { NextPageWithLayout } from '../types/page'
 import { getLoggedUserId } from '../utils/getLoggedUserId'
@@ -14,6 +15,19 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
 
   return (
     <ConversationsProvider userId={loggedUserId}>
+      <Head>
+        {/*
+          viewport-fit=cover: lets env(safe-area-inset-*) work (iPhone home bar / notch).
+          interactive-widget=resizes-content: on Android the virtual keyboard shrinks the
+          layout instead of covering the message composer.
+        */}
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+        />
+        <meta name="theme-color" content="#ffffff" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      </Head>
       {getLayout(<Component {...pageProps} />)}
     </ConversationsProvider>
   )

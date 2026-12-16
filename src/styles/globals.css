@@ -51,6 +51,13 @@
   /* Layout */
   --breakpoint-desktop: 768px; /* documentation only: media queries can't read vars */
   --sidebar-width: 360px;
+  --conversation-max-width: 860px; /* readable column on wide screens */
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --sidebar-width: 400px;
+  }
 }
 
 html,

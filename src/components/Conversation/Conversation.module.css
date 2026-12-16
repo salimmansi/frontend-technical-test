@@ -52,6 +52,7 @@
 
 .headerSubtitle {
   margin: 2px 0 0;
+  line-height: 1.3;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -60,7 +61,8 @@
 .messages {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-4);
+  /* Centered column on wide screens: the padding grows instead of the bubbles' spread */
+  padding: var(--space-4) max(var(--space-4), calc((100% - var(--conversation-max-width)) / 2));
   overscroll-behavior: contain;
 }
 
@@ -190,7 +192,7 @@
 
 /* ---------- Composer ---------- */
 .composer {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) max(var(--space-4), calc((100% - var(--conversation-max-width)) / 2));
   /* iPhone home indicator */
   padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-border);
@@ -264,4 +266,23 @@
 .composerError {
   margin: var(--space-1) var(--space-4) 0;
   font-size: var(--font-size-sm);
+}
+
+/* ---------- Short screens (phone in landscape) ---------- */
+@media (max-height: 500px) {
+  .header {
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+  }
+
+  .headerSubtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .composer {
+    padding-top: var(--space-2);
+    padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  }
 }
