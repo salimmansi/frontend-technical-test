@@ -3,7 +3,8 @@ import type { Message, NewMessagePayload } from '../types/message'
 import { idSegment, request } from './client'
 import { arrayOf, hasId, isMessage } from './validators'
 
-export const getMessages = (conversationId: Conversation['id'], signal?: AbortSignal) =>
+/** async: an invalid id becomes a rejected promise, never a synchronous throw. */
+export const getMessages = async (conversationId: Conversation['id'], signal?: AbortSignal) =>
   request(`/messages/${idSegment(conversationId)}`, {
     signal,
     validate: arrayOf(isMessage),

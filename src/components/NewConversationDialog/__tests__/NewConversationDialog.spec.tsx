@@ -132,4 +132,28 @@ describe('NewConversationDialog', () => {
     await waitFor(() => expect(dialog).not.toHaveAttribute('open'))
     expect(screen.getByRole('button', { name: 'Nouvelle conversation' })).toHaveFocus()
   })
+
+  it('shows an error with retry when users cannot be loaded', async () => {
+    jest.mocked(getUsers)
+      .mockRejectedValueOnce(new ApiError('network', 'offline'))
+      .mockResolvedValueOnce(users)
+    const dialog = await openDialog()
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Connexion impossible')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Réessayer maintenant' }))
+
+    expect(await within(dialog).findByRole('button', { name: /Zoé/ })).toBeInTheDocument()
+  })
+
+  it('closes on backdrop click and with the close button', async () => {
+    const dialog = await openDialog()
+    await within(dialog).findByRole('button', { name: /Zoé/ })
+
+    fireEvent.click(dialog) // the <dialog> element itself = the backdrop area
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nouvelle conversation' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }))
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'))
+  })
 })

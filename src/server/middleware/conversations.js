@@ -1,7 +1,8 @@
 const fs = require('fs')
 const path = require('path')
 
-const DB_PATH = path.join(__dirname, '..', 'db.json')
+// DB_FILE lets the e2e tests use a temporary copy instead of the real seed.
+const DB_PATH = process.env.DB_FILE || path.join(__dirname, '..', 'db.json')
 
 // Read the database on every request instead of `require`-ing it once at
 // startup: `require` caches the file, so conversations created with

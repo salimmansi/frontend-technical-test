@@ -4,7 +4,8 @@ import { idSegment, request } from './client'
 import { arrayOf, hasId, isConversation } from './validators'
 
 /** All conversations where the user is either sender or recipient. */
-export const getConversations = (userId: User['id'], signal?: AbortSignal) =>
+/** async: an invalid id becomes a rejected promise, never a synchronous throw. */
+export const getConversations = async (userId: User['id'], signal?: AbortSignal) =>
   request(`/conversations/${idSegment(userId)}`, {
     signal,
     validate: arrayOf(isConversation),

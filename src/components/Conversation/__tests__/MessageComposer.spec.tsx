@@ -63,4 +63,20 @@ describe('MessageComposer', () => {
     expect(button).toBeDisabled()
     expect(onSend).not.toHaveBeenCalled()
   })
+
+  it('explains the error when a too long message is submitted with Enter', async () => {
+    const { onSend, input } = setup()
+
+    await userEvent.click(input)
+    await userEvent.paste('a'.repeat(MESSAGE_MAX_LENGTH + 1))
+    await userEvent.keyboard('{Enter}')
+
+    expect(screen.getByRole('alert')).toHaveTextContent(`ne peut pas dépasser ${MESSAGE_MAX_LENGTH}`)
+    expect(input).toHaveAttribute('aria-describedby', expect.stringContaining(screen.getByRole('alert').id))
+    expect(onSend).not.toHaveBeenCalled()
+
+    // typing again clears the error
+    await userEvent.type(input, '{Backspace}')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 })
