@@ -1,4 +1,4 @@
-import { formatLongDate, formatShortDate, formatTime, toIsoString } from '../formatDate'
+import { formatDay, formatLongDate, formatShortDate, formatTime, toIsoString } from '../formatDate'
 
 // Dates are built in local time so the tests pass in any timezone.
 const toSeconds = (date: Date) => Math.floor(date.getTime() / 1000)
@@ -31,6 +31,12 @@ describe('formatDate', () => {
     expect(formatLongDate(toSeconds(new Date(2021, 3, 24, 14, 45)), NOW)).toBe(
       'le 24 avr. 2021 à 14:45',
     )
+  })
+
+  it('labels days for the message separators', () => {
+    expect(formatDay(toSeconds(new Date(2021, 6, 7, 8)), NOW)).toBe("Aujourd'hui")
+    expect(formatDay(toSeconds(new Date(2021, 6, 6, 8)), NOW)).toBe('Hier')
+    expect(formatDay(toSeconds(new Date(2021, 3, 24, 8)), NOW)).toBe('24 avr.')
   })
 
   it('converts seconds (API) to an ISO string', () => {

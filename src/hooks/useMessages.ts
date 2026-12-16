@@ -1,0 +1,178 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ApiError } from '../api/client'
+import { getMessages, postMessage } from '../api/messages'
+import type { Conversation } from '../types/conversation'
+import type { Message, UiMessage } from '../types/message'
+import type { User } from '../types/user'
+import { nowInSeconds } from '../utils/formatDate'
+
+/** How often we look for new messages while the tab is visible. */
+export const POLL_INTERVAL_MS = 10_000
+
+export type MessagesStatus = 'loading' | 'success' | 'error'
+
+interface UseMessagesOptions {
+  conversationId: Conversation['id']
+  authorId: User['id']
+  /** Called once a message is confirmed by the server (to re-sort the list). */
+  onMessageSent?: (message: Message) => void
+}
+
+const toUiMessage = (message: Message): UiMessage => ({
+  ...message,
+  clientId: `server-${message.id}`,
+  status: 'sent',
+})
+
+const toError = (error: unknown) =>
+  error instanceof ApiError ? error : new ApiError('network', 'Unknown error')
+
+const byDate = (a: UiMessage, b: UiMessage) =>
+  a.timestamp - b.timestamp || (a.id ?? Infinity) - (b.id ?? Infinity)
+
+/**
+ * Merges a fresh server list with what is on screen:
+ *  - server messages are the source of truth
+ *  - local messages already confirmed but missing from the server answer are kept
+ *    (the poll request may have started before our POST finished)
+ *  - pending / failed messages are kept so the user never loses what they typed
+ */
+const merge = (current: UiMessage[], fromServer: Message[]): UiMessage[] => {
+  const serverIds = new Set(fromServer.map(({ id }) => id))
+  const localOnly = current.filter(
+    (message) => message.status !== 'sent' || (message.id !== null && !serverIds.has(message.id)),
+  )
+  return [...fromServer.map(toUiMessage), ...localOnly].sort(byDate)
+}
+
+let clientIdCounter = 0
+
+export function useMessages({ conversationId, authorId, onMessageSent }: UseMessagesOptions) {
+  const [status, setStatus] = useState<MessagesStatus>('loading')
+  const [messages, setMessages] = useState<UiMessage[]>([])
+  const [error, setError] = useState<ApiError | null>(null)
+
+  const controllerRef = useRef<AbortController | null>(null)
+  // Keep the latest callback without re-creating send() at every render.
+  const onMessageSentRef = useRef(onMessageSent)
+  onMessageSentRef.current = onMessageSent
+
+  /** silent = background refresh: no loading state, errors are ignored. */
+  const fetchMessages = useCallback(
+    async (silent: boolean) => {
+      controllerRef.current?.abort()
+      const controller = new AbortController()
+      controllerRef.current = controller
+
+      if (!silent) {
+        setStatus('loading')
+        setError(null)
+      }
+
+      try {
+        const data = await getMessages(conversationId, controller.signal)
+        setMessages((current) => merge(current, data))
+        setStatus('success')
+        setError(null)
+      } catch (err) {
+        const apiError = toError(err)
+        if (apiError.kind === 'aborted' || silent) return
+        setError(apiError)
+        setStatus('error')
+      }
+    },
+    [conversationId],
+  )
+
+  // Initial load + cancellation on unmount / conversation change.
+  useEffect(() => {
+    fetchMessages(false)
+    return () => controllerRef.current?.abort()
+  }, [fetchMessages])
+
+  // Polling, paused while the tab is hidden (saves battery, data and server load).
+  useEffect(() => {
+    if (status !== 'success') return
+
+    const pollIfVisible = () => {
+      if (document.visibilityState === 'visible') fetchMessages(true)
+    }
+    const interval = setInterval(pollIfVisible, POLL_INTERVAL_MS)
+    document.addEventListener('visibilitychange', pollIfVisible)
+
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', pollIfVisible)
+    }
+  }, [status, fetchMessages])
+
+  const deliver = useCallback(async (pending: UiMessage) => {
+    try {
+      const saved = await postMessage({
+        conversationId: pending.conversationId,
+        authorId: pending.authorId,
+        timestamp: pending.timestamp,
+        body: pending.body,
+      })
+      setMessages((current) =>
+        current.map((message) =>
+          message.clientId === pending.clientId
+            ? { ...saved, clientId: pending.clientId, status: 'sent' }
+            : message,
+        ),
+      )
+      onMessageSentRef.current?.(saved)
+    } catch {
+      setMessages((current) =>
+        current.map((message) =>
+          message.clientId === pending.clientId ? { ...message, status: 'failed' } : message,
+        ),
+      )
+    }
+  }, [])
+
+  /** Optimistic send: the message is displayed immediately, then confirmed. */
+  const send = useCallback(
+    (body: string) => {
+      const pending: UiMessage = {
+        id: null,
+        clientId: `local-${++clientIdCounter}`,
+        conversationId,
+        authorId,
+        timestamp: nowInSeconds(),
+        body,
+        status: 'sending',
+      }
+      setMessages((current) => [...current, pending])
+      return deliver(pending)
+    },
+    [conversationId, authorId, deliver],
+  )
+
+  /** Explicit retry of a failed message (never automatic: avoids duplicates). */
+  const retry = useCallback(
+    (clientId: string) => {
+      const failed = messages.find(
+        (message) => message.clientId === clientId && message.status === 'failed',
+      )
+      if (!failed) return Promise.resolve()
+      const pending: UiMessage = { ...failed, status: 'sending' }
+      setMessages((current) =>
+        current.map((message) => (message.clientId === clientId ? pending : message)),
+      )
+      return deliver(pending)
+    },
+    [messages, deliver],
+  )
+
+  /** Removes a failed message the user doesn't want to send anymore. */
+  const discard = useCallback((clientId: string) => {
+    setMessages((current) =>
+      current.filter((message) => !(message.clientId === clientId && message.status === 'failed')),
+    )
+  }, [])
+
+  const reload = useCallback(() => fetchMessages(false), [fetchMessages])
+
+  return { status, messages, error, send, retry, discard, reload }
+}

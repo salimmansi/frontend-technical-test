@@ -53,6 +53,17 @@ export const formatLongDate = (timestamp: number, now: Date = new Date()) => {
   return `le ${day} à ${time}`
 }
 
+/**
+ * Day label for the separators in a conversation:
+ *  "Aujourd'hui", "Hier", "24 avr.", "24 avr. 2020"
+ */
+export const formatDay = (timestamp: number, now: Date = new Date()) => {
+  const days = calendarDaysBetween(toDate(timestamp), now)
+  if (days === 0) return "Aujourd'hui"
+  if (days === 1) return 'Hier'
+  return formatShortDate(timestamp, now)
+}
+
 /** Machine-readable value for <time dateTime="..."> (accessibility / SEO). */
 export const toIsoString = (timestamp: number) => toDate(timestamp).toISOString()
 
