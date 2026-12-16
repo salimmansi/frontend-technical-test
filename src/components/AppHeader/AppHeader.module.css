@@ -1,4 +1,7 @@
 .header {
+  /* The header sits in a 320–400px sidebar or a full-width phone screen: its
+     own width, not the viewport's, decides what fits (container queries below). */
+  container-type: inline-size;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -52,13 +55,15 @@
   display: none;
 }
 
-@media (min-width: 420px) {
+/* Logo + title + two buttons + "Nouvelle" need about 405px */
+@container (min-width: 410px) {
   .newLabel {
     display: inline;
   }
 }
 
-/* Smallest phones (320px): logo + title + two 44px buttons must fit on one line */
+/* Smallest phones (320px): logo + title + two 44px buttons must fit on one line.
+   A media query: a container query can't restyle the container (.header) itself. */
 @media (max-width: 359px) {
   .header {
     gap: var(--space-2);
