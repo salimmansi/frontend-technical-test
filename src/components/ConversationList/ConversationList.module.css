@@ -33,7 +33,7 @@ a.item:hover {
 
 .active {
   border-color: var(--color-brand);
-  background: #fff7f2;
+  background: var(--color-active-bg);
 }
 
 .text {
@@ -61,7 +61,9 @@ a.item:hover {
 .skeletonAvatar,
 .skeletonLine {
   display: block;
-  background: linear-gradient(90deg, #eceef0 25%, #f6f7f8 50%, #eceef0 75%);
+  background: linear-gradient(90deg, var(--color-skeleton) 25%,
+    var(--color-skeleton-highlight) 50%,
+    var(--color-skeleton) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite linear;
 }
@@ -120,7 +122,7 @@ a.item:hover {
   padding: var(--space-1) var(--space-2);
   border: none;
   background: none;
-  color: var(--color-brand-strong);
+  color: var(--color-brand-text);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;

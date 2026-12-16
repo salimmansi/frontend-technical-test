@@ -157,3 +157,24 @@ test.describe('keyboard and security', () => {
     expect(alerted).toBe(false)
   })
 })
+
+test.describe('theme', () => {
+  test('follows the OS, persists a manual choice and applies it before React loads @mobile', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark') // OS setting
+
+    const toggle = page.getByRole('button', { name: /^Thème/ })
+    await toggle.click() // automatique → clair
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff')
+
+    // No flash: block every app script. Only the inline <head> script can set the
+    // theme now, and it must already be the saved one.
+    await page.route('**/_next/static/**/*.js', (route) => route.abort())
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  })
+})

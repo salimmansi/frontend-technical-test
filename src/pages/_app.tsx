@@ -28,7 +28,6 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
             name="viewport"
             content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
           />
-          <meta name="theme-color" content="#ffffff" />
         {/* Default for every page; a page can override it (same `key`). */}
         <meta
           key="description"

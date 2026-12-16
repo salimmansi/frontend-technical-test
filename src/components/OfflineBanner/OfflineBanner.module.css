@@ -13,9 +13,9 @@
   margin: 0;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--color-text);
-  color: #fff;
+  background: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
   font-size: var(--font-size-sm);
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-banner);
 }

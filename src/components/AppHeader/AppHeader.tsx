@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRef, useState } from 'react'
 import Logo from '../../assets/lbc-logo.webp'
 import { getLoggedUserId } from '../../utils/getLoggedUserId'
+import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
 import styles from './AppHeader.module.css'
 
 /*
@@ -33,6 +34,8 @@ export function AppHeader() {
         <Image src={Logo} alt="" width={96} height={30} priority />
       </Link>
       <h1 className={styles.title}>Messages</h1>
+
+      <ThemeToggle />
 
       <button
         ref={triggerRef}

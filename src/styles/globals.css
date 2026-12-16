@@ -1,19 +1,33 @@
 /*
  * Design tokens: every color / spacing / radius used by the CSS Modules
  * comes from here, so the look stays consistent and is easy to theme.
+ *
+ * Theming: :root holds the light theme. The dark theme only overrides colors,
+ * under html[data-theme='dark']. That attribute is set before the first paint
+ * by the inline script in _document.tsx (see src/theme/), so there's no flash.
  */
 :root {
+  color-scheme: light; /* native widgets (scrollbars, inputs) follow the theme */
+
   /* Brand */
   --color-brand: #ec5a13;
   --color-brand-strong: #c14400; /* white text: 5.13:1 (AA) */
   --color-brand-hover: #a33a00; /* white text: 6.64:1 (AA) */
+  --color-brand-text: #c14400; /* brand-colored text and links */
+  --color-on-brand: #ffffff; /* text on brand / blue fills */
 
   /* Neutrals */
   --color-bg: #f4f6f7;
   --color-surface: #ffffff;
   --color-border: #e3e6e8;
+  --color-border-strong: #c4c9ce; /* form fields */
   --color-text: #1a1a1a;
   --color-text-muted: #5c6670; /* 5.85:1 on white, 5.40:1 on --color-bg */
+  --color-active-bg: #fff7f2; /* selected conversation */
+  --color-inverse-bg: #1a1a1a; /* toasts, skip link */
+  --color-inverse-text: #ffffff;
+  --color-skeleton: #eceef0;
+  --color-skeleton-highlight: #f6f7f8;
 
   /* Message bubbles (from the sketches) */
   --color-bubble-mine: #1f6fd1;
@@ -43,6 +57,9 @@
   --radius-lg: 20px;
   --radius-pill: 999px;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-overlay: 0 12px 40px rgba(0, 0, 0, 0.25);
+  --shadow-banner: 0 4px 12px rgba(0, 0, 0, 0.2);
+  --color-backdrop: rgba(0, 0, 0, 0.45);
 
   /* Typography */
   --font-size-sm: 0.8125rem;
@@ -53,6 +70,48 @@
   --breakpoint-desktop: 768px; /* documentation only: media queries can't read vars */
   --sidebar-width: 360px;
   --conversation-max-width: 860px; /* readable column on wide screens */
+}
+
+/*
+ * Dark theme: colors only (spacing, radii and type are shared).
+ * Every text / background pair is checked for WCAG AA by
+ * src/styles/__tests__/contrast.spec.ts.
+ */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-brand: #ff7a3d;
+  --color-brand-strong: #c14400; /* white text: 5.13:1 */
+  --color-brand-hover: #a33a00;
+  --color-brand-text: #ff8f5a; /* 7.62:1 on surface */
+  --color-on-brand: #ffffff;
+
+  --color-bg: #0f1214;
+  --color-surface: #181c1f;
+  --color-border: #2c3338;
+  --color-border-strong: #4a535b;
+  --color-text: #e8eaed; /* 14.23:1 on surface */
+  --color-text-muted: #9ba5ae; /* 6.85:1 on surface */
+  --color-active-bg: #2b1d15;
+  --color-inverse-bg: #e8eaed;
+  --color-inverse-text: #15191c;
+  --color-skeleton: #22272b;
+  --color-skeleton-highlight: #2d3338;
+
+  --color-bubble-mine: #2f74d0; /* white text: 4.64:1 */
+  --color-bubble-mine-text: #ffffff;
+  --color-bubble-theirs: #2a3036;
+  --color-bubble-theirs-text: #e8eaed;
+
+  --color-danger: #ff8a80;
+  --color-danger-bg: #3b1a18;
+  --color-warning-bg: #3a2c12;
+
+  --focus-ring: 0 0 0 3px rgba(110, 165, 255, 0.6);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-overlay: 0 12px 40px rgba(0, 0, 0, 0.6);
+  --shadow-banner: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --color-backdrop: rgba(0, 0, 0, 0.65);
 }
 
 @media (min-width: 1280px) {
@@ -93,8 +152,8 @@ a {
   z-index: 20;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
-  background: var(--color-text);
-  color: #fff;
+  background: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
   font-weight: 600;
   transform: translateY(-200%);
 }

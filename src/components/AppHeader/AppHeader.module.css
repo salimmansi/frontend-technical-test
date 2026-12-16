@@ -12,6 +12,15 @@
   border-radius: var(--radius-sm);
 }
 
+/*
+ * The logo is a bitmap with dark grey "Frontend" text. In the dark theme,
+ * invert + hue-rotate(180deg) flips lightness but keeps the hues: the orange
+ * stays orange and the grey becomes light grey. No second asset to ship.
+ */
+:global(html[data-theme='dark']) .logoLink img {
+  filter: invert(1) hue-rotate(180deg) saturate(1.4);
+}
+
 .title {
   margin: 0;
   font-size: var(--font-size-lg);
@@ -22,14 +31,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  margin-left: auto;
   min-width: 44px;
   min-height: 44px;
   padding: 0 var(--space-3);
   border: none;
   border-radius: var(--radius-pill);
   background: var(--color-brand-strong);
-  color: #fff;
+  color: var(--color-on-brand);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -47,5 +55,13 @@
 @media (min-width: 420px) {
   .newLabel {
     display: inline;
+  }
+}
+
+/* Smallest phones (320px): logo + title + two 44px buttons must fit on one line */
+@media (max-width: 359px) {
+  .header {
+    gap: var(--space-2);
+    padding: var(--space-3);
   }
 }

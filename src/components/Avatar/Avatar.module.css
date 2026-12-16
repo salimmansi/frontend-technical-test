@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  color: #fff;
+  color: #fff; /* avatar fills are fixed, saturated colors in both themes */
   font-weight: 600;
   user-select: none;
 }

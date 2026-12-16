@@ -31,7 +31,7 @@
 }
 
 .homeLink {
-  color: var(--color-brand-strong);
+  color: var(--color-brand-text);
   font-weight: 600;
   text-decoration: underline;
 }

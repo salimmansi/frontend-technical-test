@@ -11,7 +11,7 @@
   border: none;
   border-radius: var(--radius-pill);
   background: var(--color-brand-strong);
-  color: #fff;
+  color: var(--color-on-brand);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

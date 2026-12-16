@@ -231,7 +231,7 @@
   align-items: flex-end;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-  border: 1px solid #c4c9ce;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
@@ -249,6 +249,7 @@
   outline: none;
   resize: none;
   background: transparent;
+  color: var(--color-text);
   font: inherit;
   font-size: 1rem; /* >= 16px: prevents iOS zoom on focus */
   line-height: 1.25;
@@ -268,7 +269,7 @@
   border: none;
   border-radius: 50%;
   background: var(--color-bubble-mine);
-  color: #fff;
+  color: var(--color-bubble-mine-text);
   cursor: pointer;
 }
 

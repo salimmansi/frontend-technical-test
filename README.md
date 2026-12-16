@@ -175,7 +175,7 @@ The server also got a `chaos` middleware (`FAILURE_RATE`, `LATENCY_MS`) to repro
 
 **User input**
 - Messages are trimmed, invisible control characters are removed, and empty or overly long messages (over 1000 characters) are rejected with a counter and an explanation.
-- **XSS:** messages are rendered as text by React, and `dangerouslySetInnerHTML` is never used. This is tested at unit and end-to-end level with `<img onerror>`.
+- **XSS:** messages are rendered as text by React. `dangerouslySetInnerHTML` is used only once, for the static theme script in `_document.tsx` (built at compile time, no user data). This is tested at unit and end-to-end level with `<img onerror>`.
 - Double submits are blocked (message input cleared synchronously; ref guard when creating a conversation).
 
 **Access**
