@@ -1,0 +1,47 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  height: 100dvh; /* mobile browsers: ignore the collapsing URL bar */
+  overflow: hidden;
+}
+
+/* Mobile first: one pane at a time */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  background: var(--color-bg);
+}
+
+.main {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface);
+}
+
+.hasSelection .sidebar {
+  display: none;
+}
+
+.hasSelection .main {
+  display: flex;
+}
+
+/* Desktop: split view */
+@media (min-width: 768px) {
+  .sidebar,
+  .hasSelection .sidebar {
+    display: flex;
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .main {
+    display: flex;
+  }
+}
