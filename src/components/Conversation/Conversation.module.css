@@ -57,6 +57,18 @@
   color: var(--color-text-muted);
 }
 
+/* Shown on mobile only (on desktop the sidebar shows the same information) */
+.mobileOnly {
+  flex: 1;
+  display: flex;
+}
+
+@media (min-width: 768px) {
+  .mobileOnly {
+    display: none;
+  }
+}
+
 /* ---------- Messages ---------- */
 .messages {
   flex: 1;
@@ -179,15 +191,12 @@
   }
 }
 
-.retryButton {
-  padding: var(--space-2) var(--space-5);
-  border: none;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-strong);
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+.unstable {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-warning-bg);
+  font-size: var(--font-size-sm);
+  text-align: center;
 }
 
 /* ---------- Composer ---------- */

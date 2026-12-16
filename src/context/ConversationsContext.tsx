@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { ApiError } from '../api/client'
 import { getConversations } from '../api/conversations'
+import { onReconnect } from '../hooks/useOnlineStatus'
 import type { Conversation } from '../types/conversation'
 import type { User } from '../types/user'
 
@@ -22,6 +23,11 @@ import type { User } from '../types/user'
 export type ConversationsStatus = 'loading' | 'success' | 'error'
 
 export interface ConversationsContextValue {
+  /**
+   * 'error' only when there is nothing to show. If a refresh fails while
+   * conversations are already displayed, status stays 'success' and `error`
+   * is set: the UI keeps the (possibly stale) list and shows a warning.
+   */
   status: ConversationsStatus
   conversations: Conversation[]
   error: ApiError | null
@@ -48,6 +54,7 @@ export function ConversationsProvider({ userId, children }: ProviderProps) {
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [error, setError] = useState<ApiError | null>(null)
   const controllerRef = useRef<AbortController | null>(null)
+  const hasDataRef = useRef(false)
 
   const load = useCallback(() => {
     // Cancel a previous in-flight request so an old answer can't overwrite a newer one.
@@ -55,11 +62,13 @@ export function ConversationsProvider({ userId, children }: ProviderProps) {
     const controller = new AbortController()
     controllerRef.current = controller
 
-    setStatus('loading')
+    // Never replace data already on screen by a loader.
+    if (!hasDataRef.current) setStatus('loading')
     setError(null)
 
     getConversations(userId, controller.signal)
       .then((data) => {
+        hasDataRef.current = true
         setConversations(data)
         setStatus('success')
       })
@@ -67,7 +76,8 @@ export function ConversationsProvider({ userId, children }: ProviderProps) {
         const apiError = err instanceof ApiError ? err : new ApiError('network', 'Unknown error')
         if (apiError.kind === 'aborted') return
         setError(apiError)
-        setStatus('error')
+        // Never replace data already on screen by an error.
+        if (!hasDataRef.current) setStatus('error')
       })
   }, [userId])
 
@@ -75,6 +85,9 @@ export function ConversationsProvider({ userId, children }: ProviderProps) {
     load()
     return () => controllerRef.current?.abort()
   }, [load])
+
+  // Back online: refresh automatically, the user shouldn't have to think about it.
+  useEffect(() => onReconnect(load), [load])
 
   const upsertConversation = useCallback((conversation: Conversation) => {
     setConversations((current) => [

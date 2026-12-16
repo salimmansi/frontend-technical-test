@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { useConversations } from '../../context/ConversationsContext'
+import { useAutoRetry } from '../../hooks/useAutoRetry'
 import type { Conversation } from '../../types/conversation'
 import type { User } from '../../types/user'
+import { ErrorState } from '../ErrorState/ErrorState'
 import { ConversationListItem } from './ConversationListItem'
 import styles from './ConversationList.module.css'
 
@@ -13,7 +15,8 @@ interface ConversationListProps {
 const SKELETON_ROWS = 5
 
 export function ConversationList({ loggedUserId, activeConversationId }: ConversationListProps) {
-  const { status, conversations, reload } = useConversations()
+  const { status, conversations, error, reload } = useConversations()
+  const { secondsLeft, retryNow } = useAutoRetry(status, reload)
 
   // Most recent first. Copy before sorting: never mutate state.
   const sorted = useMemo(
@@ -42,11 +45,8 @@ export function ConversationList({ loggedUserId, activeConversationId }: Convers
 
   if (status === 'error') {
     return (
-      <div role="alert" className={`${styles.wrapper} ${styles.feedback}`}>
-        <p>Impossible de charger vos conversations.</p>
-        <button type="button" className={styles.retry} onClick={reload}>
-          Réessayer
-        </button>
+      <div className={`${styles.wrapper} ${styles.feedback}`}>
+        <ErrorState error={error} onRetry={retryNow} secondsLeft={secondsLeft} />
       </div>
     )
   }
@@ -61,6 +61,15 @@ export function ConversationList({ loggedUserId, activeConversationId }: Convers
 
   return (
     <div className={styles.wrapper}>
+      {/* A refresh failed but we still have data: keep it, warn discreetly. */}
+      {error && (
+        <div className={styles.staleBar} role="status">
+          <span>Liste peut-être pas à jour.</span>
+          <button type="button" className={styles.staleRetry} onClick={reload}>
+            Actualiser
+          </button>
+        </div>
+      )}
       <ul className={styles.list}>
         {sorted.map((conversation) => (
           <ConversationListItem

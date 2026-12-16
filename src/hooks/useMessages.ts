@@ -5,9 +5,13 @@ import type { Conversation } from '../types/conversation'
 import type { Message, UiMessage } from '../types/message'
 import type { User } from '../types/user'
 import { nowInSeconds } from '../utils/formatDate'
+import { onReconnect } from './useOnlineStatus'
 
 /** How often we look for new messages while the tab is visible. */
 export const POLL_INTERVAL_MS = 10_000
+
+/** Consecutive failed polls before warning the user that the connection is unstable. */
+export const UNSTABLE_AFTER_FAILED_POLLS = 3
 
 export type MessagesStatus = 'loading' | 'success' | 'error'
 
@@ -51,6 +55,9 @@ export function useMessages({ conversationId, authorId, onMessageSent }: UseMess
   const [status, setStatus] = useState<MessagesStatus>('loading')
   const [messages, setMessages] = useState<UiMessage[]>([])
   const [error, setError] = useState<ApiError | null>(null)
+  const [failedPolls, setFailedPolls] = useState(0)
+  const statusRef = useRef(status)
+  statusRef.current = status
 
   const controllerRef = useRef<AbortController | null>(null)
   // Keep the latest callback without re-creating send() at every render.
@@ -74,9 +81,15 @@ export function useMessages({ conversationId, authorId, onMessageSent }: UseMess
         setMessages((current) => merge(current, data))
         setStatus('success')
         setError(null)
+        setFailedPolls(0)
       } catch (err) {
         const apiError = toError(err)
-        if (apiError.kind === 'aborted' || silent) return
+        if (apiError.kind === 'aborted') return
+        if (silent) {
+          // Background refresh: keep the messages on screen, just count the failure.
+          setFailedPolls((count) => count + 1)
+          return
+        }
         setError(apiError)
         setStatus('error')
       }
@@ -105,6 +118,12 @@ export function useMessages({ conversationId, authorId, onMessageSent }: UseMess
       document.removeEventListener('visibilitychange', pollIfVisible)
     }
   }, [status, fetchMessages])
+
+  // Back online: refresh (with a loader only if nothing is displayed yet).
+  useEffect(
+    () => onReconnect(() => fetchMessages(statusRef.current === 'success')),
+    [fetchMessages],
+  )
 
   const deliver = useCallback(async (pending: UiMessage) => {
     try {
@@ -174,5 +193,7 @@ export function useMessages({ conversationId, authorId, onMessageSent }: UseMess
 
   const reload = useCallback(() => fetchMessages(false), [fetchMessages])
 
-  return { status, messages, error, send, retry, discard, reload }
+  const isConnectionUnstable = failedPolls >= UNSTABLE_AFTER_FAILED_POLLS
+
+  return { status, messages, error, isConnectionUnstable, send, retry, discard, reload }
 }

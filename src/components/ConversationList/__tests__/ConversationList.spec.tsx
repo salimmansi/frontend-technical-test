@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '../../../api/client'
 import { getConversations } from '../../../api/conversations'
@@ -61,18 +61,51 @@ describe('ConversationList', () => {
     expect(await screen.findByText(/pas encore de conversation/)).toBeInTheDocument()
   })
 
-  it('shows an error and lets the user retry', async () => {
+  it('shows a friendly error and lets the user retry', async () => {
     getConversationsMock
       .mockRejectedValueOnce(new ApiError('http', 'Server answered 503', 503))
       .mockResolvedValueOnce(conversations)
     renderList()
 
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('Impossible de charger vos conversations')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nos serveurs font une petite pause')
+    expect(screen.getByText(/Nouvelle tentative dans \d+ s/)).toBeInTheDocument()
 
-    await userEvent.click(within(alert).getByRole('button', { name: 'Réessayer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer maintenant' }))
 
     await waitFor(() => expect(screen.getAllByRole('link')).toHaveLength(3))
     expect(getConversationsMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('retries automatically after a countdown', async () => {
+    jest.useFakeTimers()
+    jest.spyOn(Math, 'random').mockReturnValue(0.5) // no jitter
+    getConversationsMock
+      .mockRejectedValueOnce(new ApiError('network', 'offline'))
+      .mockResolvedValueOnce(conversations)
+    renderList()
+
+    expect(await screen.findByText('Nouvelle tentative dans 5 s…')).toBeInTheDocument()
+    await act(() => jest.advanceTimersByTimeAsync(5000))
+
+    expect(await screen.findAllByRole('link')).toHaveLength(3)
+    jest.useRealTimers()
+    jest.restoreAllMocks()
+  })
+
+  it('keeps the list on screen when a refresh fails', async () => {
+    getConversationsMock
+      .mockResolvedValueOnce(conversations)
+      .mockRejectedValueOnce(new ApiError('http', 'down', 503))
+    renderList()
+    expect(await screen.findAllByRole('link')).toHaveLength(3)
+
+    // the connection comes back -> automatic refresh, which fails
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+
+    expect(await screen.findByText('Liste peut-être pas à jour.')).toBeInTheDocument()
+    expect(screen.getAllByRole('link')).toHaveLength(3)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

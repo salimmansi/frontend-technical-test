@@ -1,0 +1,18 @@
+.fallback {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-surface);
+}
+
+.reload {
+  padding: var(--space-2) var(--space-5);
+  min-height: 44px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-strong);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

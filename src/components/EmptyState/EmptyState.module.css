@@ -22,3 +22,16 @@
   font-weight: 600;
   color: var(--color-text);
 }
+
+.page {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-surface);
+}
+
+.homeLink {
+  color: var(--color-brand-strong);
+  font-weight: 600;
+  text-decoration: underline;
+}

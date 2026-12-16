@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { ApiError } from '../api/client'
 import { getConversations } from '../api/conversations'
 import { getMessages, postMessage } from '../api/messages'
 import { ConversationsProvider } from '../context/ConversationsContext'
@@ -61,5 +62,13 @@ describe('Conversation page', () => {
 
     expect(await screen.findByRole('heading', { name: 'Conversation introuvable' })).toBeInTheDocument()
     expect(getMessages).not.toHaveBeenCalledWith(Number(id), expect.anything())
+  })
+
+  it('shows the error instead of a blank screen when the list fails (mobile)', async () => {
+    jest.mocked(getConversations).mockRejectedValue(new ApiError('network', 'offline'))
+    renderPage('1')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Connexion impossible')
+    expect(screen.getByRole('button', { name: 'Réessayer maintenant' })).toBeInTheDocument()
   })
 })

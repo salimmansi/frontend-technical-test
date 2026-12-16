@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { ApiError } from '../../api/client'
 import { getMessages, postMessage } from '../../api/messages'
 import { messages } from '../../test/fixtures'
-import { POLL_INTERVAL_MS, useMessages } from '../useMessages'
+import { POLL_INTERVAL_MS, UNSTABLE_AFTER_FAILED_POLLS, useMessages } from '../useMessages'
 
 jest.mock('../../api/messages')
 const getMessagesMock = jest.mocked(getMessages)
@@ -129,5 +129,40 @@ describe('useMessages', () => {
     await act(() => jest.advanceTimersByTimeAsync(POLL_INTERVAL_MS))
 
     expect(result.current.messages.at(-1)).toMatchObject({ body: 'Not lost', status: 'failed' })
+  })
+
+  it('warns when several polls fail in a row, and recovers', async () => {
+    jest.useFakeTimers()
+    const { result } = renderHook(() => useMessages({ conversationId: 1, authorId: 1 }))
+    await waitFor(() => expect(result.current.status).toBe('success'))
+
+    getMessagesMock.mockRejectedValue(new ApiError('http', 'down', 503))
+    for (let i = 1; i < UNSTABLE_AFTER_FAILED_POLLS; i++) {
+      await act(() => jest.advanceTimersByTimeAsync(POLL_INTERVAL_MS))
+    }
+    expect(result.current.isConnectionUnstable).toBe(false)
+
+    await act(() => jest.advanceTimersByTimeAsync(POLL_INTERVAL_MS))
+    expect(result.current.isConnectionUnstable).toBe(true)
+    // messages stay on screen
+    expect(result.current.messages).toHaveLength(3)
+    expect(result.current.status).toBe('success')
+
+    getMessagesMock.mockResolvedValue(messages)
+    await act(() => jest.advanceTimersByTimeAsync(POLL_INTERVAL_MS))
+    expect(result.current.isConnectionUnstable).toBe(false)
+  })
+
+  it('reloads when the connection comes back', async () => {
+    getMessagesMock.mockRejectedValueOnce(new ApiError('network', 'offline'))
+    const { result } = renderHook(() => useMessages({ conversationId: 1, authorId: 1 }))
+    await waitFor(() => expect(result.current.status).toBe('error'))
+
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+
+    await waitFor(() => expect(result.current.status).toBe('success'))
+    expect(result.current.messages).toHaveLength(3)
   })
 })

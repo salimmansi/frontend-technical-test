@@ -1,8 +1,10 @@
 import { useConversations } from '../../context/ConversationsContext'
+import { useAutoRetry } from '../../hooks/useAutoRetry'
 import { useMessages } from '../../hooks/useMessages'
 import type { Conversation } from '../../types/conversation'
 import type { User } from '../../types/user'
 import { getCorrespondent } from '../../utils/getCorrespondent'
+import { ErrorState } from '../ErrorState/ErrorState'
 import { ConversationHeader } from './ConversationHeader'
 import { MessageComposer } from './MessageComposer'
 import { MessageList } from './MessageList'
@@ -17,11 +19,13 @@ export function ConversationView({ conversation, loggedUserId }: ConversationVie
   const { touchConversation } = useConversations()
   const correspondent = getCorrespondent(conversation, loggedUserId)
 
-  const { status, messages, send, retry, discard, reload } = useMessages({
+  const { status, messages, error, isConnectionUnstable, send, retry, discard, reload } = useMessages({
     conversationId: conversation.id,
     authorId: loggedUserId,
     onMessageSent: (message) => touchConversation(conversation.id, message.timestamp),
   })
+
+  const { secondsLeft, retryNow } = useAutoRetry(status, reload)
 
   // The header shows the most recent of: list data / messages on screen.
   const lastTimestamp = Math.max(
@@ -41,12 +45,13 @@ export function ConversationView({ conversation, loggedUserId }: ConversationVie
       )}
 
       {status === 'error' && (
-        <div className={styles.messagesEmpty} role="alert">
-          <p>Impossible de charger les messages.</p>
-          <button type="button" className={styles.retryButton} onClick={reload}>
-            Réessayer
-          </button>
-        </div>
+        <ErrorState error={error} onRetry={retryNow} secondsLeft={secondsLeft} />
+      )}
+
+      {isConnectionUnstable && (
+        <p className={styles.unstable} role="status">
+          Connexion instable : les nouveaux messages peuvent arriver avec du retard.
+        </p>
       )}
 
       {status === 'success' && (
