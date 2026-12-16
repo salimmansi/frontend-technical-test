@@ -9,10 +9,11 @@ import {
   type ReactNode,
 } from 'react'
 import { ApiError } from '../api/client'
-import { getConversations } from '../api/conversations'
+import { createConversation as postConversation, getConversations } from '../api/conversations'
 import { onReconnect } from '../hooks/useOnlineStatus'
 import type { Conversation } from '../types/conversation'
 import type { User } from '../types/user'
+import { nowInSeconds } from '../utils/formatDate'
 
 /*
  * Holds the conversation list for the whole app.
@@ -40,6 +41,14 @@ export interface ConversationsContextValue {
    * the mock API does not do it, and the list must re-sort immediately.
    */
   touchConversation: (id: Conversation['id'], timestamp: number) => void
+  /**
+   * Creates a conversation between the logged user and `recipient`, adds it to
+   * the list and returns it. Never retried automatically (non-idempotent).
+   */
+  createConversation: (
+    sender: Pick<User, 'id' | 'nickname'>,
+    recipient: Pick<User, 'id' | 'nickname'>,
+  ) => Promise<Conversation>
 }
 
 const ConversationsContext = createContext<ConversationsContextValue | null>(null)
@@ -106,6 +115,21 @@ export function ConversationsProvider({ userId, children }: ProviderProps) {
     )
   }, [])
 
+  const createConversation = useCallback(
+    async (sender: Pick<User, 'id' | 'nickname'>, recipient: Pick<User, 'id' | 'nickname'>) => {
+      const conversation = await postConversation({
+        senderId: sender.id,
+        senderNickname: sender.nickname,
+        recipientId: recipient.id,
+        recipientNickname: recipient.nickname,
+        lastMessageTimestamp: nowInSeconds(),
+      })
+      upsertConversation(conversation)
+      return conversation
+    },
+    [upsertConversation],
+  )
+
   const value = useMemo(
     () => ({
       status,
@@ -114,8 +138,9 @@ export function ConversationsProvider({ userId, children }: ProviderProps) {
       reload: load,
       upsertConversation,
       touchConversation,
+      createConversation,
     }),
-    [status, conversations, error, load, upsertConversation, touchConversation],
+    [status, conversations, error, load, upsertConversation, touchConversation, createConversation],
   )
 
   return <ConversationsContext.Provider value={value}>{children}</ConversationsContext.Provider>

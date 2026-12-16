@@ -17,3 +17,35 @@
   font-size: var(--font-size-lg);
   font-weight: 700;
 }
+
+.newButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-strong);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.newButton:hover {
+  background: var(--color-brand);
+}
+
+/* Icon only on small screens */
+.newLabel {
+  display: none;
+}
+
+@media (min-width: 420px) {
+  .newLabel {
+    display: inline;
+  }
+}

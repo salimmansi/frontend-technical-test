@@ -5,7 +5,7 @@ import Home from '../pages'
 import { conversations } from '../test/fixtures'
 
 jest.mock('../api/conversations')
-jest.mock('next/router', () => ({ useRouter: () => ({ query: {} }) }))
+jest.mock('next/router', () => ({ useRouter: () => ({ query: {}, push: jest.fn() }) }))
 
 describe('Home page', () => {
   it('renders the inbox: header, conversation list and placeholder', async () => {
